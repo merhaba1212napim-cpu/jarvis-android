@@ -30,9 +30,11 @@ if (!xml.includes('usesCleartextTraffic')) {
   xml = xml.replace(/<application(\s)/, '<application$1android:usesCleartextTraffic="true"$1');
 }
 
-// Ana aktivite: yatay ekran ve tam ekran (sistem çubukları gizli)
-if (!xml.includes('screenOrientation')) {
-  xml = xml.replace(/(<activity[^>]*android:name="\.MainActivity"[^>]*?)(\s*>)/, '$1 android:screenOrientation="sensorLandscape" android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode"$2');
+// Ana aktivite: yatay ekran. Capacitor şablonunda configChanges zaten var, tekrar eklenmez (XML hatası olur).
+const aktiviteMatch = xml.match(/<activity\b[^>]*android:name="\.MainActivity"[^>]*>/);
+if (aktiviteMatch && !aktiviteMatch[0].includes('android:screenOrientation')) {
+  const yeni = aktiviteMatch[0].replace(/>$/, ' android:screenOrientation="sensorLandscape">');
+  xml = xml.replace(aktiviteMatch[0], yeni);
 }
 
 fs.writeFileSync(yol, xml);
