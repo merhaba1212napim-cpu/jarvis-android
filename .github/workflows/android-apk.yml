@@ -8,12 +8,9 @@ on:
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   apk:
-    name: APK derle ve release oluştur
+    name: APK derle
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -49,14 +46,9 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: APK'yı adlandır
-        run: cp mobil/android/app/build/outputs/apk/debug/app-debug.apk "jarvis-v1.0.${{ github.run_number }}.apk"
-
-      - name: Release oluştur ve APK'yı ekle
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "v1.0.${{ github.run_number }}" "jarvis-v1.0.${{ github.run_number }}.apk" \
-            --title "Jarvis v1.0.${{ github.run_number }}" \
-            --notes "Otomatik derleme. Telefona kurmak için APK dosyasını indirin." \
-            --repo "$GITHUB_REPOSITORY"
+      - name: APK'yı yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-debug-apk
+          path: mobil/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
