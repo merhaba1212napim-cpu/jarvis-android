@@ -43,7 +43,7 @@ export function HudCore({ state, level, introAt = null, info }: { state: CoreSta
     let col = [...COLORS.idle];
     const noise = Array.from({ length: 120 }, () => Math.random());
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = document.documentElement.classList.contains('perf-lite') ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       const r = canvas.getBoundingClientRect();
       w = r.width; h = r.height;
       canvas.width = w * dpr; canvas.height = h * dpr;

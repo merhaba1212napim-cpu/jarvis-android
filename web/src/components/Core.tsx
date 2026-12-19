@@ -38,7 +38,7 @@ export function Core({ state, level, introAt = null }: { state: CoreState; level
     const noise = Array.from({ length: 96 }, () => Math.random());
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = document.documentElement.classList.contains('perf-lite') ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       const r = canvas.getBoundingClientRect();
       w = r.width; h = r.height;
       canvas.width = w * dpr; canvas.height = h * dpr;

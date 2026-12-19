@@ -867,3 +867,11 @@ body.imlec-gizli, body.imlec-gizli * { cursor: none !important; }
 .gd-ozet { font: 700 20px 'Rajdhani', var(--sans, sans-serif); letter-spacing: 0.05em; text-align: center; color: #5ff2ff; padding: 8px 0; }
 .gd-not { font-size: 11px; opacity: 0.5; text-align: center; }
 @media (max-width: 760px), (max-aspect-ratio: 3/4) { .gd-kartlar { grid-template-columns: minmax(0, 1fr); } .gd-kart h3 { font-size: 18px; } .gd-panel { padding-left: 12px; padding-right: 12px; } }
+
+/* Optimize modu (PerfDugme): animasyon, geçiş ve bulanıklık kapalı */
+.perf-lite *, .perf-lite *::before, .perf-lite *::after {
+  animation-duration: 0.001s !important; animation-iteration-count: 1 !important;
+  transition: none !important; scroll-behavior: auto !important;
+}
+.perf-lite * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; text-shadow: none !important; }
+.perf-lite .scanline, .perf-lite [class*="scan"], .perf-lite [class*="glow"] { display: none !important; }

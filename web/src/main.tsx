@@ -1,6 +1,7 @@
 import { StrictMode, Suspense, lazy, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles.css'
+import './components/PerfDugme'
 import App from './App.tsx'
 import { getRole } from './lib/camera'
 import { token } from './lib/api'
