@@ -1,0 +1,19 @@
+{
+  "name": "jarvis-mobil",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Jarvis Android uygulaması (Capacitor kabuğu). Sunucu bilgisayarda çalışır; uygulama o adrese bağlanır.",
+  "type": "module",
+  "scripts": {
+    "ekle": "cap add android && node manifest-izinleri.mjs",
+    "senkron": "cap sync android",
+    "apk": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.0",
+    "@capacitor/core": "^7.4.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.0"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "appId": "com.halilozat.jarvis",
+  "appName": "Jarvis",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true,
+    "allowNavigation": ["*"]
+  },
+  "android": {
+    "backgroundColor": "#04070c"
+  }
+}
