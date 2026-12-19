@@ -12,6 +12,7 @@ import { yasamIziTara } from './lab.js';
 import { gokyuzuArac } from './gok.js';
 import { bekciArac } from './bekci/index.js';
 import { toplantiArac } from './toplanti/index.js';
+import { ANDROID_TOOLS, androidArac } from './android.js';
 
 // Not: `strict` alanı bilerek yok (RouteLLM 400 döndürebiliyor).
 export const TOOLS = [
@@ -335,6 +336,7 @@ export const TOOLS = [
       },
     },
   },
+  ...ANDROID_TOOLS,
 ] as const;
 
 export type ToolProgress = (line: string) => void;
@@ -518,6 +520,11 @@ export async function runTool(name: string, rawArgs: string, progress: ToolProgr
     progress(item ? `hafızadan silindi: ${item.text}` : 'not bulunamadı');
     console.log(`[hafıza] ${item ? `silindi [${item.id}] ${item.text}` : `silinemedi: ${args.id}`}`);
     return JSON.stringify(item ? { ok: true } : { ok: false, sebep: 'bu kimlikte not yok' });
+  }
+  const androidSonuc = await androidArac(name, args);
+  if (androidSonuc !== null) {
+    progress(`android: ${name}`);
+    return androidSonuc;
   }
   return JSON.stringify({ error: `Bilinmeyen araç: ${name}` });
 }

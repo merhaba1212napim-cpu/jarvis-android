@@ -3,6 +3,7 @@
 // Wikipedia, ev cihazları (simülasyon / Home Assistant) ve kitaplık. Anlaşılmayan soruda Jarvis anahtarın nereden
 // ekleneceğini söyler. Haber kaynakları alınamazsa brifing KURGUSAL örnekle döner (kaynak adları "Demo …").
 import { __setCacheForTest } from './news.js';
+import { androidArac } from './android.js';
 import { getMarkets, getWeather } from './dashboard.js';
 import { guncelKumeler } from './newsCenter.js';
 import { wikiLookup } from './wiki.js';
@@ -39,9 +40,47 @@ const ilkCumleler = (s: string, n: number) => (s.match(/[^.!?]+[.!?]+/g) ?? [s])
 export interface MockSonuc { sahneler: Sahne[]; detay: string; toolLog: string[]; toolText: string }
 
 /** Demo niyetleri: sıra önemli (önce dar kalıplar). Testler ayrı ayrı çağırabilsin diye dışarı açık. */
+
+const UYG_ANAHTAR = ['youtube', 'whatsapp', 'instagram', 'chrome', 'spotify', 'haritalar', 'harita', 'gmail', 'takvim', 'galeri', 'fotoğraflar', 'fotograflar', 'kamera', 'ayarlar', 'telefon', 'mesajlar', 'twitter', 'netflix', 'trendyol'];
+const uygRegex = (k: string) => new RegExp('\\b' + k + '\\S*\\s*(uygulama\\S*\\s*)?(aç|ac|başlat|baslat)(?=\\s|$)');
+function androidNiyet(t: string): boolean {
+  if (UYG_ANAHTAR.some(k => uygRegex(k).test(t))) return true;
+  if (/youtube/.test(t) && /\bara|arama|aram/.test(t)) return true;
+  if (/google/.test(t) && /\bara|arama|aram/.test(t)) return true;
+  return /\s+ara$/.test(t) && !/wiki|hava|kur|haber/.test(t);
+}
+async function androidCevap(t: string): Promise<{ mesaj: string; baslik: string; ikon: string } | null> {
+  const uyg = UYG_ANAHTAR.find(k => uygRegex(k).test(t));
+  if (uyg) {
+    const r = JSON.parse((await androidArac('android_uygulama_ac', { uygulama: uyg })) ?? '{}');
+    return r.ok ? { mesaj: `${uyg} açılıyor efendim.`, baslik: uyg, ikon: 'smile' }
+      : { mesaj: r.hata ?? 'Uygulama açılamadı.', baslik: 'Uygulama', ikon: 'smile' };
+  }
+  if (/youtube/.test(t) && /\bara|arama|aram/.test(t)) {
+    const q = t.replace(/^.*?youtube\S*\s*/, '').replace(/\s*(ara|arama|araştır|arastir|aç|ac)\s*$/, '').trim();
+    const r = JSON.parse((await androidArac('youtube_ac', { sorgu: q })) ?? '{}');
+    return r.ok ? { mesaj: `YouTube'da ${q} aranıyor efendim.`, baslik: 'YouTube', ikon: 'globe' }
+      : { mesaj: r.hata ?? 'YouTube açılamadı.', baslik: 'YouTube', ikon: 'globe' };
+  }
+  if (/google/.test(t) && /\bara|arama|aram/.test(t)) {
+    const q = t.replace(/^.*?google\S*\s*/, '').replace(/\s*(ara|arama|araştır|arastir|aç|ac)\s*$/, '').trim();
+    const r = JSON.parse((await androidArac('google_ara', { sorgu: q })) ?? '{}');
+    return r.ok ? { mesaj: `Google'da ${q} aranıyor efendim.`, baslik: 'Google', ikon: 'globe' }
+      : { mesaj: r.hata ?? 'Google açılamadı.', baslik: 'Google', ikon: 'globe' };
+  }
+  if (/\s+ara$/.test(t)) {
+    const isim = t.replace(/\s+ara$/, '').replace(/['’]?(yi|yı|yu|yü|i|ı|u|ü|ya|ye|a|e)$/, '').trim();
+    const r = JSON.parse((await androidArac('android_kisi_ara', { kisi: isim })) ?? '{}');
+    return r.ok ? { mesaj: `${r.kisi} için arama ekranı açıldı. Aramayı siz başlatın.`, baslik: r.kisi, ikon: 'smile' }
+      : { mesaj: r.hata ?? 'Kişi bulunamadı.', baslik: 'Arama', ikon: 'smile' };
+  }
+  return null;
+}
+
 export function demoNiyet(text: string):
-  | 'brifing' | 'selam' | 'saat' | 'tanit' | 'hava' | 'doviz' | 'ev' | 'kitap' | 'tesekkur' | 'wiki' | 'bilinmiyor' {
+  | 'android' | 'brifing' | 'selam' | 'saat' | 'tanit' | 'hava' | 'doviz' | 'ev' | 'kitap' | 'tesekkur' | 'wiki' | 'bilinmiyor' {
   const t = kucuk(text).replace(/^(hey\s+)?jarvis[,\s]*/, '');
+  if (androidNiyet(t)) return 'android';
   if (/ayd[ıi]nlat\s*beni|gündem|gundem|brifing|manşet|manset|haberler|neler oluyor|^devam/.test(t)) return 'brifing';
   if (/kimsin|kendini tanıt|kendini tanit|neler yapabilirsin|ne yapabilirsin|ne işe yarıyorsun|özelliklerin/.test(t)) return 'tanit';
   if (/hava|yağmur|yagmur|sıcaklık|sicaklik|derece|şemsiye|semsiye/.test(t)) return 'hava';
@@ -214,6 +253,12 @@ export async function mockReply(text: string, device: Device, progress: ToolProg
       if (b) return { ...b, toolLog };
       log('kaynaklara ulaşılamadı · örnek brifing');
       return { ...kurguBrifing(), toolLog };
+    }
+    case 'android': {
+      const a = await androidCevap(kucuk(text).replace(/^(hey\s+)?jarvis[,\s]*/, ''));
+      if (!a) return sonuc([{ ses: 'Bu komutu tam anlayamadım efendim.', gorsel: { tip: 'yok' } }]);
+      log(`android: ${a.baslik}`);
+      return sonuc([{ ses: a.mesaj, gorsel: { tip: 'ikon', ikon: a.ikon, baslik: a.baslik, alt: 'Android' } }]);
     }
     case 'selam': return sonuc(selam(device));
     case 'tanit': return sonuc(tanit());
