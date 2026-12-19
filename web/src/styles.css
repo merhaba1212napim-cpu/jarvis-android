@@ -875,3 +875,24 @@ body.imlec-gizli, body.imlec-gizli * { cursor: none !important; }
 }
 .perf-lite * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; text-shadow: none !important; }
 .perf-lite .scanline, .perf-lite [class*="scan"], .perf-lite [class*="glow"] { display: none !important; }
+
+/* ---------- Kısa ekran (telefon yatay): her şey sığsın, hiçbir şey kesilmesin ---------- */
+@media (max-height: 520px) {
+  .topbar { padding: 6px 14px; }
+  .clock .date, .photo-credit { display: none; }
+  .strip, .ticker { display: none !important; }
+  .stage { padding: 0 12px 2px; gap: 4px 14px; }
+  .focus { min-height: 0; }
+  /* Çekirdek yüksekliğe göre boyutlansın, genişlikten taşmasın */
+  .core-canvas { width: auto; height: 100%; max-height: 100%; max-width: 100%; aspect-ratio: 1; }
+  .core-wrap { min-height: 0; }
+  .caption { min-height: 0; gap: 4px; }
+  .caption p { font-size: clamp(14px, 4.2vh, 19px); line-height: 1.25; }
+  .dock { padding: 4px 12px 6px; }
+  .panel { padding: 12px 14px 10px; }
+  .core-label { bottom: 0; font-size: 9px; }
+  .telemetry { display: none; }
+}
+
+/* Çekirdek her durumda kendi alanından taşmasın (genel güvenlik) */
+.core-canvas { max-height: 100%; }
